@@ -30,5 +30,19 @@ services:
     ports:
       - "8089:8089"
 
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: pasteleria-phpmyadmin
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_PASSWORD:-root}
+      PMA_ABSOLUTE_URI: http://localhost:8081/
+    ports:
+      - "8081:80"
+
 volumes:
   pasteleria-datos:

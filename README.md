@@ -23,6 +23,32 @@ docker compose up -d db
 Crea una base `pasteleria` en `localhost:3306` con usuario `root` y contraseña `root`.
 Los datos quedan guardados en un volumen de Docker, así que no se pierden al apagarla.
 
+### Ver el modelo en phpMyAdmin (opcional)
+
+Sirve para inspeccionar tablas, relaciones y datos sin instalar un cliente MySQL en el PC.
+Levanta phpMyAdmin junto a MySQL si la base aún no está corriendo.
+
+`docker compose up -d phpmyadmin` solo no imprime la URL; en PowerShell encadénalo así para ver el enlace en consola (mismo estilo que las URLs de la API al arrancar):
+
+```powershell
+docker compose up -d phpmyadmin; if ($?) {
+  Write-Host "`n========== phpMyAdmin =========="
+  Write-Host "Interfaz: http://localhost:8081"
+  Write-Host "=================================`n"
+}
+```
+
+En bash o Git Bash:
+
+```bash
+docker compose up -d phpmyadmin && printf '\n========== phpMyAdmin ==========\nInterfaz: http://localhost:8081\n=================================\n\n'
+```
+
+Atajo equivalente: `.\scripts\phpmyadmin-up.ps1` (Windows) o `./scripts/phpmyadmin-up.sh` (Linux/macOS).
+
+Abre <http://localhost:8081>, inicia sesión con usuario `root` y la misma contraseña que MySQL (`DB_PASSWORD`, por defecto `root`).
+En el panel izquierdo elige la base **pasteleria** para ver el esquema.
+
 ## Cómo correr la API
 
 ```bash
@@ -52,6 +78,7 @@ docker compose up --build
 ```
 
 En Windows: `docker compose up --build`. La API queda en el mismo puerto **8089**; MySQL usa el host **`db`** dentro de la red de Docker (no `localhost`).
+phpMyAdmin no se levanta con ese comando; si lo necesitas, usa `docker compose up -d phpmyadmin` o `.\scripts\phpmyadmin-up.ps1`.
 
 Variables opcionales (ver `.env.example`; el `.env` no se sube al repo):
 
@@ -170,6 +197,8 @@ Cada módulo sigue **Controller → Service → Repository** con DTOs de entrada
 
 `USUARIO → BOLETA → DETALLE_BOLETA ← PRODUCTO ← CATEGORIA`, más las tablas `BLOG_POST` y `MENSAJE`
 para las páginas de blog y contacto del front.
+
+Con Docker puedes revisar tablas y relaciones en phpMyAdmin (<http://localhost:8081>); ver la sección anterior.
 
 ## Errores
 
