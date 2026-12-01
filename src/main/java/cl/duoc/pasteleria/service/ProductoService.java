@@ -24,6 +24,7 @@ import cl.duoc.pasteleria.repository.ProductoRepository;
 public class ProductoService {
 
     public static final int STOCK_CRITICO = 5;
+    public static final int MAX_DESTACADOS = 4;
 
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
@@ -78,6 +79,7 @@ public class ProductoService {
         if (productoRepository.existsById(datos.codigo())) {
             throw new ReglaNegocioException("Ya existe un producto con el código " + datos.codigo());
         }
+        validarCupoDestacado(datos, null);
         Categoria categoria = buscarCategoria(datos.categoriaId());
         Producto producto = aplicarDatos(Producto.builder().codigo(datos.codigo()).build(), datos, categoria);
         return ProductoResponse.desde(productoRepository.save(producto));
@@ -86,6 +88,7 @@ public class ProductoService {
     @Transactional
     public ProductoResponse actualizar(String codigo, ProductoRequest datos) {
         Producto producto = buscar(codigo);
+        validarCupoDestacado(datos, producto);
         Categoria categoria = buscarCategoria(datos.categoriaId());
         aplicarDatos(producto, datos, categoria);
         return ProductoResponse.desde(productoRepository.save(producto));
@@ -121,6 +124,20 @@ public class ProductoService {
             return false;
         }
         return producto.getTamanos().stream().anyMatch(t -> t.getPersonas() >= personasMinimas);
+    }
+
+    private void validarCupoDestacado(ProductoRequest datos, Producto existente) {
+        if (!datos.destacado()) {
+            return;
+        }
+        if (existente != null && existente.isDestacado()) {
+            return;
+        }
+        if (productoRepository.countByDestacadoTrue() >= MAX_DESTACADOS) {
+            throw new ReglaNegocioException(
+                    "No pueden haber más de " + MAX_DESTACADOS
+                            + " productos destacados. Edita otro producto y desmarca «Destacado» para liberar un cupo.");
+        }
     }
 
     private Producto aplicarDatos(Producto producto, ProductoRequest datos, Categoria categoria) {

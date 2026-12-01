@@ -19,4 +19,6 @@ public interface ProductoRepository extends JpaRepository<Producto, String> {
     List<Producto> findByActivoTrueAndOfertaGreaterThanOrderByOfertaDesc(int oferta);
 
     List<Producto> findByStockLessThan(int stock);
+
+    long countByDestacadoTrue();
 }

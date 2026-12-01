@@ -211,6 +211,7 @@ class ProductoServiceTest {
         Producto existente = producto("TC001", "Viejo", 1L, true, 10, 0, "cuadrada", 10000, false);
         when(productoRepository.findById("TC001")).thenReturn(Optional.of(existente));
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria(1L)));
+        when(productoRepository.countByDestacadoTrue()).thenReturn(0L);
         when(productoRepository.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
 
         ProductoRequest datos = new ProductoRequest("OTR", "Nuevo nombre", "D", 1L, 11000, 9, 5, true, true,
@@ -241,6 +242,30 @@ class ProductoServiceTest {
         ArgumentCaptor<Producto> captor = ArgumentCaptor.forClass(Producto.class);
         verify(productoRepository).delete(captor.capture());
         assertThat(captor.getValue().getCodigo()).isEqualTo("TC001");
+    }
+
+    @Test
+    void crearQuintoDestacadoLanzaReglaNegocio() {
+        when(productoRepository.existsById("NX005")).thenReturn(false);
+        when(productoRepository.countByDestacadoTrue()).thenReturn(4L);
+        ProductoRequest datos = new ProductoRequest("NX005", "Nuevo", "Desc", 1L, 12000, 8, 0, true, true,
+                "cuadrada", true, "/img.jpg", List.of(new TamanoDto("chica", 8, 0)));
+
+        assertThatThrownBy(() -> productoService.crear(datos))
+                .isInstanceOf(ReglaNegocioException.class)
+                .hasMessageContaining("más de 4 productos destacados");
+    }
+
+    @Test
+    void actualizarDestacadoConCupoLlenoLanzaReglaNegocio() {
+        when(productoRepository.findById("PI001")).thenReturn(
+                Optional.of(producto("PI001", "Pan", 3L, true, 10, 0, null, 5000, false)));
+        when(productoRepository.countByDestacadoTrue()).thenReturn(4L);
+        ProductoRequest datos = new ProductoRequest("PI001", "Pan", "D", 3L, 5000, 10, 0, true, true,
+                null, false, "/img.jpg", List.of());
+
+        assertThatThrownBy(() -> productoService.actualizar("PI001", datos))
+                .isInstanceOf(ReglaNegocioException.class);
     }
 
     @Test
