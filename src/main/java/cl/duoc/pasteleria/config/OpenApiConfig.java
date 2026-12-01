@@ -20,7 +20,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("API Pastelería 1000 Sabores")
-                        .description("API REST del proyecto Pastelería 1000 Sabores (Duoc UC, DSY1104, Evaluación 3)")
+                        .description("API REST del proyecto Pastelería 1000 Sabores")
                         .version("v1"))
                 .addSecurityItem(new SecurityRequirement().addList(ESQUEMA_JWT))
                 .components(new Components().addSecuritySchemes(ESQUEMA_JWT, new SecurityScheme()
